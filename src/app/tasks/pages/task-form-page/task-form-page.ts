@@ -23,6 +23,7 @@ export class TaskFormPage {
   nombre = '';
   descripcion = '';
   estado: 'pendiente' | 'en-progreso' | 'completada' = 'pendiente';
+  fechaCreacion = '';
   fechaLimite = '';
   empleadoId = '';
   proyectoId = '';
@@ -42,6 +43,7 @@ export class TaskFormPage {
         this.nombre = task.nombre;
         this.descripcion = task.descripcion;
         this.estado = task.estado;
+        this.fechaCreacion = task.fechaCreacion;
         this.fechaLimite = task.fechaLimite;
         this.empleadoId = task.empleadoId;
         this.proyectoId = task.proyectoId;

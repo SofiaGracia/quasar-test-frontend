@@ -6,6 +6,13 @@
 <div class="card">
   <div class="card-body">
     <form (ngSubmit)="onSubmit()" class="form">
+      @if (isEdit) {
+        <div class="form-group">
+          <label>Fecha de creación</label>
+          <input type="text" [value]="fechaCreacion" disabled class="input-readonly" />
+        </div>
+      }
+
       <div class="form-group">
         <label for="nombre">Título</label>
         <input
