@@ -5,16 +5,17 @@
 
 <div class="card">
   <div class="card-body">
-    <form (ngSubmit)="onSubmit()" class="form">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form">
       <div class="form-group">
         <label for="nombre">Nombre</label>
         <input
           id="nombre"
           type="text"
-          [(ngModel)]="nombre"
-          name="nombre"
-          required
+          formControlName="nombre"
         />
+        @if (isFieldInvalid('nombre')) {
+          <span class="error-msg">El nombre es obligatorio</span>
+        }
       </div>
 
       <div class="form-group">
@@ -22,10 +23,11 @@
         <input
           id="email"
           type="email"
-          [(ngModel)]="email"
-          name="email"
-          required
+          formControlName="email"
         />
+        @if (isFieldInvalid('email')) {
+          <span class="error-msg">Email obligatorio y debe ser válido</span>
+        }
       </div>
 
       <div class="form-group">
@@ -33,15 +35,52 @@
         <input
           id="puesto"
           type="text"
-          [(ngModel)]="puesto"
-          name="puesto"
+          formControlName="puesto"
           placeholder="Ej: Desarrollador, Diseñador..."
-          required
         />
+        @if (isFieldInvalid('puesto')) {
+          <span class="error-msg">El puesto es obligatorio</span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label>Proyectos asignados</label>
+        <div class="checkbox-grid">
+          @for (proj of projectsService.projects(); track proj.id) {
+            <label class="checkbox-label">
+              <input
+                type="checkbox"
+                [checked]="isProjectSelected(proj.id)"
+                (change)="toggleProject(proj.id)"
+              />
+              {{ proj.nombre }}
+            </label>
+          } @empty {
+            <p class="text-muted">No hay proyectos.</p>
+          }
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Tareas asignadas</label>
+        <div class="checkbox-grid">
+          @for (task of tasksService.tasks(); track task.id) {
+            <label class="checkbox-label">
+              <input
+                type="checkbox"
+                [checked]="isTaskSelected(task.id)"
+                (change)="toggleTask(task.id)"
+              />
+              {{ task.nombre }}
+            </label>
+          } @empty {
+            <p class="text-muted">No hay tareas.</p>
+          }
+        </div>
       </div>
 
       <div class="form-actions">
-        <button type="submit" class="btn btn-primary">
+        <button type="submit" class="btn btn-primary" [disabled]="form.invalid">
           {{ isEdit ? 'Guardar cambios' : 'Crear empleado' }}
         </button>
       </div>

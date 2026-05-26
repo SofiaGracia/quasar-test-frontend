@@ -1,28 +1,32 @@
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { FormsModule } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { ProjectsService } from '@projects/services/projects.service';
 import { EmployeesService } from '@employees/services/employees.service';
 
 @Component({
   selector: 'app-project-form-page',
-  imports: [RouterLink, FormsModule],
+  imports: [RouterLink, ReactiveFormsModule],
   templateUrl: './project-form-page.html',
   styleUrls: ['./project-form-page.scss'],
 })
 export class ProjectFormPage {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private fb = inject(FormBuilder);
   private projectsService = inject(ProjectsService);
   employeesService = inject(EmployeesService);
 
   isEdit = false;
   projectId = '';
-  nombre = '';
-  descripcion = '';
-  fechaInicio = '';
-  fechaFin = '';
   selectedEmployees: string[] = [];
+
+  form = this.fb.group({
+    nombre: ['', Validators.required],
+    descripcion: ['', Validators.required],
+    fechaInicio: ['', Validators.required],
+    fechaFin: ['', Validators.required],
+  });
 
   constructor() {
     const id = this.route.snapshot.params['id'];
@@ -31,13 +35,20 @@ export class ProjectFormPage {
       this.projectId = id;
       const project = this.projectsService.getById(id);
       if (project) {
-        this.nombre = project.nombre;
-        this.descripcion = project.descripcion;
-        this.fechaInicio = project.fechaInicio;
-        this.fechaFin = project.fechaFin;
+        this.form.patchValue({
+          nombre: project.nombre,
+          descripcion: project.descripcion,
+          fechaInicio: project.fechaInicio,
+          fechaFin: project.fechaFin,
+        });
         this.selectedEmployees = [...project.empleadosIds];
       }
     }
+  }
+
+  isFieldInvalid(field: string): boolean {
+    const control = this.form.get(field);
+    return control ? control.invalid && control.touched : false;
   }
 
   toggleEmployee(empId: string): void {
@@ -54,11 +65,18 @@ export class ProjectFormPage {
   }
 
   onSubmit(): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    const { nombre, descripcion, fechaInicio, fechaFin } = this.form.value;
+
     const projectData = {
-      nombre: this.nombre,
-      descripcion: this.descripcion,
-      fechaInicio: this.fechaInicio,
-      fechaFin: this.fechaFin,
+      nombre: nombre!,
+      descripcion: descripcion!,
+      fechaInicio: fechaInicio!,
+      fechaFin: fechaFin!,
       empleadosIds: this.selectedEmployees,
       tareasIds: [] as string[],
     };

@@ -72,3 +72,14 @@
 .form-actions {
   padding-top: 0.5rem;
 }
+
+.error-msg {
+  color: var(--color-danger);
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
