@@ -4,8 +4,6 @@ import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { TaskStatus } from '@tasks/interfaces/task.interface';
 import { TasksService } from '@tasks/services/tasks.service';
 import { EmployeesService } from '@employees/services/employees.service';
-import { ProjectsService } from '@projects/services/projects.service';
-
 @Component({
   selector: 'app-task-form-page',
   imports: [RouterLink, ReactiveFormsModule],
@@ -18,7 +16,6 @@ export class TaskFormPage {
   private fb = inject(FormBuilder);
   private tasksService = inject(TasksService);
   employeesService = inject(EmployeesService);
-  projectsService = inject(ProjectsService);
 
   isEdit = false;
   taskId = '';
@@ -30,15 +27,9 @@ export class TaskFormPage {
     estado: ['pendiente'],
     fechaLimite: [''],
     empleadoId: [''],
-    proyectoId: [''],
   });
 
   constructor() {
-    const proyectoParam = this.route.snapshot.queryParams['proyectoId'];
-    if (proyectoParam) {
-      this.form.patchValue({ proyectoId: proyectoParam });
-    }
-
     const id = this.route.snapshot.params['id'];
     if (id) {
       this.isEdit = true;
@@ -51,7 +42,6 @@ export class TaskFormPage {
           estado: task.estado,
           fechaLimite: task.fechaLimite,
           empleadoId: task.empleadoId,
-          proyectoId: task.proyectoId,
         });
         this.fechaCreacion = task.fechaCreacion;
       }
@@ -69,7 +59,7 @@ export class TaskFormPage {
       return;
     }
 
-    const { nombre, descripcion, estado, fechaLimite, empleadoId, proyectoId } =
+    const { nombre, descripcion, estado, fechaLimite, empleadoId } =
       this.form.value;
 
     if (this.isEdit) {
@@ -79,7 +69,6 @@ export class TaskFormPage {
         estado: estado as TaskStatus,
         fechaLimite: fechaLimite!,
         empleadoId: empleadoId!,
-        proyectoId: proyectoId!,
       });
     } else {
       this.tasksService.create({
@@ -89,17 +78,7 @@ export class TaskFormPage {
         fechaCreacion: new Date().toISOString().split('T')[0],
         fechaLimite: fechaLimite!,
         empleadoId: empleadoId!,
-        proyectoId: proyectoId!,
       });
-
-      if (proyectoId) {
-        const project = this.projectsService.getById(proyectoId);
-        if (project) {
-          this.projectsService.update(proyectoId, {
-            tareasIds: [...project.tareasIds, this.taskId],
-          });
-        }
-      }
     }
     this.router.navigate(['/tasks']);
   }

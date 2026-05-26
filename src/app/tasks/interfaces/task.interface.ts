@@ -8,5 +8,4 @@ export interface Task {
   fechaCreacion: string;
   fechaLimite: string;
   empleadoId: string;
-  proyectoId: string;
 }

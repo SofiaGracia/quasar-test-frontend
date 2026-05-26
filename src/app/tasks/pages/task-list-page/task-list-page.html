@@ -30,7 +30,6 @@
       <tr>
         <th>Título</th>
         <th>Estado</th>
-        <th>Proyecto</th>
         <th>Empleado</th>
         <th>Fecha creación</th>
         <th>Fecha límite</th>
@@ -52,7 +51,6 @@
               <option value="completada">Completada</option>
             </select>
           </td>
-          <td>{{ getProjectName(task.proyectoId) }}</td>
           <td>{{ getEmployeeName(task.empleadoId) }}</td>
           <td>{{ task.fechaCreacion }}</td>
           <td>{{ task.fechaLimite || '—' }}</td>
