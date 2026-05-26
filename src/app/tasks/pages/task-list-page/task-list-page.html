@@ -1,0 +1,73 @@
+<div class="page-header">
+  <h1>Tareas</h1>
+  <a routerLink="/tasks/new" class="btn btn-primary">Nueva tarea</a>
+</div>
+
+<div class="filters">
+  <label class="filter-label">
+    Filtrar por estado:
+    <select
+      [ngModel]="filterStatus()"
+      (ngModelChange)="filterStatus.set($event)"
+    >
+      <option value="">Todas</option>
+      <option value="pendiente">Pendiente</option>
+      <option value="en-progreso">En progreso</option>
+      <option value="completada">Completada</option>
+    </select>
+  </label>
+</div>
+
+@if (tasks().length === 0) {
+  <div class="empty-state">
+    <p>No hay tareas.</p>
+  </div>
+}
+
+<div class="table-wrapper">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Título</th>
+        <th>Estado</th>
+        <th>Proyecto</th>
+        <th>Empleado</th>
+        <th>Fecha límite</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (task of tasks(); track task.id) {
+        <tr>
+          <td>{{ task.nombre }}</td>
+          <td>
+            <select
+              class="status-select"
+              [ngModel]="task.estado"
+              (ngModelChange)="updateStatus(task.id, $event)"
+            >
+              <option value="pendiente">Pendiente</option>
+              <option value="en-progreso">En progreso</option>
+              <option value="completada">Completada</option>
+            </select>
+          </td>
+          <td>{{ getProjectName(task.proyectoId) }}</td>
+          <td>{{ getEmployeeName(task.empleadoId) }}</td>
+          <td>{{ task.fechaLimite || '—' }}</td>
+          <td class="actions-cell">
+            <a [routerLink]="['/tasks', task.id, 'edit']" class="btn btn-sm"
+              >Editar</a
+            >
+            <button
+              type="button"
+              class="btn btn-sm btn-danger"
+              (click)="deleteTask(task.id)"
+            >
+              Eliminar
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

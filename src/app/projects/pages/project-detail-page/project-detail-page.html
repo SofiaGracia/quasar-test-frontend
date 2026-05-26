@@ -1,0 +1,80 @@
+@if (project(); as proj) {
+  <div class="page-header">
+    <h1>{{ proj.nombre }}</h1>
+    <div class="header-actions">
+      <a [routerLink]="['/projects', proj.id, 'edit']" class="btn btn-primary"
+        >Editar</a
+      >
+      <a routerLink="/projects" class="btn">Volver</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <p><strong>Descripción:</strong> {{ proj.descripcion }}</p>
+      <p>
+        <strong>Fechas:</strong> {{ proj.fechaInicio }} — {{ proj.fechaFin }}
+      </p>
+    </div>
+  </div>
+
+  <h2 class="section-title">Empleados asignados</h2>
+  @if (employees().length === 0) {
+    <p class="text-muted">Sin empleados asignados.</p>
+  }
+  <div class="card-grid">
+    @for (emp of employees(); track emp.id) {
+      <div class="card">
+        <div class="card-body">
+          <h3 class="card-title">{{ emp.nombre }}</h3>
+          <p class="card-text">{{ emp.puesto }}</p>
+        </div>
+        <div class="card-actions">
+          <a [routerLink]="['/employees', emp.id]" class="btn btn-sm">Ver</a>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="section-header">
+    <h2 class="section-title">Tareas</h2>
+    <a [routerLink]="'/tasks/new'" [queryParams]="{ proyectoId: proj.id }" class="btn btn-sm btn-primary"
+      >Nueva tarea</a
+    >
+  </div>
+  @if (tasks().length === 0) {
+    <p class="text-muted">Sin tareas.</p>
+  }
+  <div class="card-grid">
+    @for (task of tasks(); track task.id) {
+      <div class="card">
+        <div class="card-body">
+          <h3 class="card-title">{{ task.nombre }}</h3>
+          <span class="badge" [class.badge-pending]="task.estado === 'pendiente'"
+            [class.badge-progress]="task.estado === 'en-progreso'"
+            [class.badge-done]="task.estado === 'completada'">
+            {{ task.estado }}
+          </span>
+          <p class="card-text text-muted">{{ task.fechaLimite }}</p>
+        </div>
+        <div class="card-actions">
+          <a [routerLink]="['/tasks', task.id, 'edit']" class="btn btn-sm"
+            >Editar</a
+          >
+          <button
+            type="button"
+            class="btn btn-sm btn-danger"
+            (click)="deleteTask(task.id)"
+          >
+            Eliminar
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+} @else {
+  <div class="empty-state">
+    <p>Proyecto no encontrado.</p>
+    <a routerLink="/projects" class="btn">Volver</a>
+  </div>
+}

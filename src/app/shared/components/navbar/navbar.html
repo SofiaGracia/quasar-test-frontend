@@ -1,0 +1,39 @@
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a routerLink="/projects" class="navbar-brand">Project Manager</a>
+
+    <div class="navbar-links">
+      <a
+        routerLink="/projects"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: false }"
+        class="nav-link"
+      >
+        Proyectos
+      </a>
+      <a
+        routerLink="/tasks"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: false }"
+        class="nav-link"
+      >
+        Tareas
+      </a>
+      <a
+        routerLink="/employees"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: false }"
+        class="nav-link"
+      >
+        Empleados
+      </a>
+    </div>
+
+    <div class="navbar-right">
+      <span class="navbar-user">{{ currentUser()?.nombre }}</span>
+      <button type="button" class="btn btn-sm btn-outline" (click)="logout()">
+        Cerrar sesión
+      </button>
+    </div>
+  </div>
+</nav>

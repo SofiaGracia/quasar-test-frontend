@@ -1,0 +1,37 @@
+<div class="page-header">
+  <h1>Proyectos</h1>
+  <a routerLink="/projects/new" class="btn btn-primary">Nuevo proyecto</a>
+</div>
+
+@if (projects().length === 0) {
+  <div class="empty-state">
+    <p>No hay proyectos registrados.</p>
+  </div>
+}
+
+<div class="card-grid">
+  @for (project of projects(); track project.id) {
+    <div class="card">
+      <div class="card-body">
+        <h3 class="card-title">{{ project.nombre }}</h3>
+        <p class="card-text">{{ project.descripcion }}</p>
+        <p class="card-text text-muted">
+          {{ project.fechaInicio }} — {{ project.fechaFin }}
+        </p>
+      </div>
+      <div class="card-actions">
+        <a [routerLink]="['/projects', project.id]" class="btn btn-sm">Ver</a>
+        <a [routerLink]="['/projects', project.id, 'edit']" class="btn btn-sm"
+          >Editar</a
+        >
+        <button
+          type="button"
+          class="btn btn-sm btn-danger"
+          (click)="deleteProject(project.id)"
+        >
+          Eliminar
+        </button>
+      </div>
+    </div>
+  }
+</div>

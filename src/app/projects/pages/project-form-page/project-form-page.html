@@ -1,0 +1,80 @@
+<div class="page-header">
+  <h1>{{ isEdit ? 'Editar' : 'Nuevo' }} proyecto</h1>
+  <a routerLink="/projects" class="btn">Cancelar</a>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <form (ngSubmit)="onSubmit()" class="form">
+      <div class="form-group">
+        <label for="nombre">Nombre</label>
+        <input
+          id="nombre"
+          type="text"
+          [(ngModel)]="nombre"
+          name="nombre"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="descripcion">Descripción</label>
+        <textarea
+          id="descripcion"
+          [(ngModel)]="descripcion"
+          name="descripcion"
+          rows="3"
+        ></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="fechaInicio">Fecha de inicio</label>
+          <input
+            id="fechaInicio"
+            type="date"
+            [(ngModel)]="fechaInicio"
+            name="fechaInicio"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label for="fechaFin">Fecha estimada de fin</label>
+          <input
+            id="fechaFin"
+            type="date"
+            [(ngModel)]="fechaFin"
+            name="fechaFin"
+            required
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Empleados asignados</label>
+        <div class="checkbox-grid">
+          @for (emp of employeesService.employees(); track emp.id) {
+            <label class="checkbox-label">
+              <input
+                type="checkbox"
+                [checked]="isSelected(emp.id)"
+                (change)="toggleEmployee(emp.id)"
+              />
+              {{ emp.nombre }} — {{ emp.puesto }}
+            </label>
+          } @empty {
+            <p class="text-muted">
+              No hay empleados. Crea uno primero.
+            </p>
+          }
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+          {{ isEdit ? 'Guardar cambios' : 'Crear proyecto' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

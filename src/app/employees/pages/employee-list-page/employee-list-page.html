@@ -1,0 +1,43 @@
+<div class="page-header">
+  <h1>Empleados</h1>
+  <a routerLink="/employees/new" class="btn btn-primary">Nuevo empleado</a>
+</div>
+
+@if (employees().length === 0) {
+  <div class="empty-state">
+    <p>No hay empleados registrados.</p>
+  </div>
+}
+
+<div class="card-grid">
+  @for (employee of employees(); track employee.id) {
+    <div class="card">
+      <div class="card-body">
+        <h3 class="card-title">{{ employee.nombre }}</h3>
+        <p class="card-text">{{ employee.email }}</p>
+        <p class="card-text">
+          <span class="badge">{{ employee.puesto }}</span>
+        </p>
+        <p class="card-text text-muted">
+          {{ employee.proyectosIds.length }} proyecto(s) ·
+          {{ employee.tareasIds.length }} tarea(s)
+        </p>
+      </div>
+      <div class="card-actions">
+        <a [routerLink]="['/employees', employee.id]" class="btn btn-sm"
+          >Ver</a
+        >
+        <a [routerLink]="['/employees', employee.id, 'edit']" class="btn btn-sm"
+          >Editar</a
+        >
+        <button
+          type="button"
+          class="btn btn-sm btn-danger"
+          (click)="deleteEmployee(employee.id)"
+        >
+          Eliminar
+        </button>
+      </div>
+    </div>
+  }
+</div>

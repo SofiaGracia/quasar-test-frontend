@@ -1,0 +1,50 @@
+<div class="page-header">
+  <h1>{{ isEdit ? 'Editar' : 'Nuevo' }} empleado</h1>
+  <a routerLink="/employees" class="btn">Cancelar</a>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <form (ngSubmit)="onSubmit()" class="form">
+      <div class="form-group">
+        <label for="nombre">Nombre</label>
+        <input
+          id="nombre"
+          type="text"
+          [(ngModel)]="nombre"
+          name="nombre"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          [(ngModel)]="email"
+          name="email"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="puesto">Puesto / Rol</label>
+        <input
+          id="puesto"
+          type="text"
+          [(ngModel)]="puesto"
+          name="puesto"
+          placeholder="Ej: Desarrollador, Diseñador..."
+          required
+        />
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+          {{ isEdit ? 'Guardar cambios' : 'Crear empleado' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
