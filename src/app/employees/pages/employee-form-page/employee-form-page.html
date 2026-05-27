@@ -65,13 +65,19 @@
         <label>Tareas asignadas</label>
         <div class="checkbox-grid">
           @for (task of tasksService.tasks(); track task.id) {
-            <label class="checkbox-label">
+            <label class="checkbox-label" [class.disabled]="isTaskOccupied(task.id)">
               <input
                 type="checkbox"
                 [checked]="isTaskSelected(task.id)"
                 (change)="toggleTask(task.id)"
+                [disabled]="isTaskOccupied(task.id)"
               />
               {{ task.nombre }}
+              @if (isTaskOccupied(task.id)) {
+                <span class="text-muted"
+                  >(Ocupada por: {{ getEmployeeName(task.empleadoId) }})</span
+                >
+              }
             </label>
           } @empty {
             <p class="text-muted">No hay tareas.</p>

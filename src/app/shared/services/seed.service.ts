@@ -99,5 +99,25 @@ export class SeedService {
       fechaLimite: '2026-03-20',
       empleadoId: emp1Id,
     });
+
+    this.employeesService.update(emp1Id, {
+      proyectosIds: [proj1Id, proj2Id],
+      tareasIds: [task2Id, task3Id],
+    });
+    this.employeesService.update(emp2Id, {
+      proyectosIds: [proj1Id],
+      tareasIds: [task1Id],
+    });
+    this.employeesService.update(emp3Id, {
+      proyectosIds: [proj2Id],
+      tareasIds: [],
+    });
+
+    this.projectsService.update(proj1Id, {
+      tareasIds: [task1Id, task2Id],
+    });
+    this.projectsService.update(proj2Id, {
+      tareasIds: [task3Id],
+    });
   }
 }

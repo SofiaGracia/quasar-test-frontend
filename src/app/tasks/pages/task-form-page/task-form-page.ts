@@ -61,24 +61,57 @@ export class TaskFormPage {
 
     const { nombre, descripcion, estado, fechaLimite, empleadoId } =
       this.form.value;
+    const newEmpleadoId = empleadoId || '';
 
     if (this.isEdit) {
+      const oldTask = this.tasksService.getById(this.taskId);
+      const oldEmpleadoId = oldTask?.empleadoId ?? '';
+
       this.tasksService.update(this.taskId, {
         nombre: nombre!,
         descripcion: descripcion!,
         estado: estado as TaskStatus,
         fechaLimite: fechaLimite!,
-        empleadoId: empleadoId!,
+        empleadoId: newEmpleadoId,
       });
+
+      if (oldEmpleadoId && oldEmpleadoId !== newEmpleadoId) {
+        const oldEmp = this.employeesService.getById(oldEmpleadoId);
+        if (oldEmp) {
+          this.employeesService.update(oldEmpleadoId, {
+            tareasIds: oldEmp.tareasIds.filter((t) => t !== this.taskId),
+          });
+        }
+      }
+      if (newEmpleadoId && newEmpleadoId !== oldEmpleadoId) {
+        const newEmp = this.employeesService.getById(newEmpleadoId);
+        if (newEmp) {
+          this.employeesService.update(newEmpleadoId, {
+            tareasIds: [...newEmp.tareasIds, this.taskId],
+          });
+        }
+      }
     } else {
+      const taskId = crypto.randomUUID();
+
       this.tasksService.create({
+        id: taskId,
         nombre: nombre!,
         descripcion: descripcion!,
         estado: estado as TaskStatus,
         fechaCreacion: new Date().toISOString().split('T')[0],
         fechaLimite: fechaLimite!,
-        empleadoId: empleadoId!,
+        empleadoId: newEmpleadoId,
       });
+
+      if (newEmpleadoId) {
+        const emp = this.employeesService.getById(newEmpleadoId);
+        if (emp) {
+          this.employeesService.update(newEmpleadoId, {
+            tareasIds: [...emp.tareasIds, taskId],
+          });
+        }
+      }
     }
     this.router.navigate(['/tasks']);
   }

@@ -23,6 +23,8 @@ export class EmployeeFormPage {
   employeeId = '';
   selectedProjects: string[] = [];
   selectedTasks: string[] = [];
+  oldProyectosIds: string[] = [];
+  oldTareasIds: string[] = [];
 
   form = this.fb.group({
     nombre: ['', Validators.required],
@@ -44,6 +46,8 @@ export class EmployeeFormPage {
         });
         this.selectedProjects = [...employee.proyectosIds];
         this.selectedTasks = [...employee.tareasIds];
+        this.oldProyectosIds = [...employee.proyectosIds];
+        this.oldTareasIds = [...employee.tareasIds];
       }
     }
   }
@@ -79,6 +83,15 @@ export class EmployeeFormPage {
     return this.selectedTasks.includes(taskId);
   }
 
+  isTaskOccupied(taskId: string): boolean {
+    const task = this.tasksService.getById(taskId);
+    return !!task?.empleadoId && task.empleadoId !== this.employeeId;
+  }
+
+  getEmployeeName(id: string): string {
+    return this.employeesService.getById(id)?.nombre ?? '—';
+  }
+
   onSubmit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -96,7 +109,9 @@ export class EmployeeFormPage {
         tareasIds: this.selectedTasks,
       });
     } else {
+      this.employeeId = crypto.randomUUID();
       this.employeesService.create({
+        id: this.employeeId,
         nombre: nombre!,
         email: email!,
         puesto: puesto!,
@@ -104,6 +119,47 @@ export class EmployeeFormPage {
         tareasIds: this.selectedTasks,
       });
     }
+
+    const addedProjects = this.selectedProjects.filter(
+      (id) => !this.oldProyectosIds.includes(id)
+    );
+    const removedProjects = this.oldProyectosIds.filter(
+      (id) => !this.selectedProjects.includes(id)
+    );
+
+    for (const projId of addedProjects) {
+      const proj = this.projectsService.getById(projId);
+      if (proj) {
+        this.projectsService.update(projId, {
+          empleadosIds: [...proj.empleadosIds, this.employeeId],
+        });
+      }
+    }
+    for (const projId of removedProjects) {
+      const proj = this.projectsService.getById(projId);
+      if (proj) {
+        this.projectsService.update(projId, {
+          empleadosIds: proj.empleadosIds.filter(
+            (e) => e !== this.employeeId
+          ),
+        });
+      }
+    }
+
+    const addedTasks = this.selectedTasks.filter(
+      (id) => !this.oldTareasIds.includes(id)
+    );
+    const removedTasks = this.oldTareasIds.filter(
+      (id) => !this.selectedTasks.includes(id)
+    );
+
+    for (const taskId of addedTasks) {
+      this.tasksService.update(taskId, { empleadoId: this.employeeId });
+    }
+    for (const taskId of removedTasks) {
+      this.tasksService.update(taskId, { empleadoId: '' });
+    }
+
     this.router.navigate(['/employees']);
   }
 }

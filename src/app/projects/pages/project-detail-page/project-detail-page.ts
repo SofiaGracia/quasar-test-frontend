@@ -34,6 +34,23 @@ export class ProjectDetailPage {
 
   deleteTask(taskId: string): void {
     if (confirm('¿Eliminar tarea?')) {
+      const task = this.tasksService.getById(taskId);
+      if (task?.empleadoId) {
+        const emp = this.employeesService.getById(task.empleadoId);
+        if (emp) {
+          this.employeesService.update(task.empleadoId, {
+            tareasIds: emp.tareasIds.filter((t) => t !== taskId),
+          });
+        }
+      }
+      const projects = this.projectsService
+        .getAll()
+        .filter((p) => p.tareasIds.includes(taskId));
+      for (const p of projects) {
+        this.projectsService.update(p.id, {
+          tareasIds: p.tareasIds.filter((t) => t !== taskId),
+        });
+      }
       this.tasksService.delete(taskId);
     }
   }

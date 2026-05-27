@@ -72,6 +72,14 @@ export class ProjectFormPage {
 
     const { nombre, descripcion, fechaInicio, fechaFin } = this.form.value;
 
+    const oldEmpleadosIds = this.isEdit
+      ? this.projectsService.getById(this.projectId)?.empleadosIds ?? []
+      : [];
+
+    if (!this.isEdit) {
+      this.projectId = crypto.randomUUID();
+    }
+
     const projectData = {
       nombre: nombre!,
       descripcion: descripcion!,
@@ -84,8 +92,35 @@ export class ProjectFormPage {
     if (this.isEdit) {
       this.projectsService.update(this.projectId, projectData);
     } else {
-      this.projectsService.create(projectData);
+      this.projectsService.create({ id: this.projectId, ...projectData });
     }
+
+    const addedEmployees = this.selectedEmployees.filter(
+      (id) => !oldEmpleadosIds.includes(id)
+    );
+    const removedEmployees = oldEmpleadosIds.filter(
+      (id) => !this.selectedEmployees.includes(id)
+    );
+
+    for (const empId of addedEmployees) {
+      const emp = this.employeesService.getById(empId);
+      if (emp) {
+        this.employeesService.update(empId, {
+          proyectosIds: [...emp.proyectosIds, this.projectId],
+        });
+      }
+    }
+    for (const empId of removedEmployees) {
+      const emp = this.employeesService.getById(empId);
+      if (emp) {
+        this.employeesService.update(empId, {
+          proyectosIds: emp.proyectosIds.filter(
+            (p) => p !== this.projectId
+          ),
+        });
+      }
+    }
+
     this.router.navigate(['/projects']);
   }
 }

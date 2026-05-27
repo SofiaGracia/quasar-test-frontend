@@ -35,6 +35,21 @@
       </div>
     }
   </div>
+
+  <h2 class="section-title">Tareas asignadas</h2>
+  @if (tasks().length === 0) {
+    <p class="text-muted">Sin tareas asignadas.</p>
+  }
+  <div class="card-grid">
+    @for (task of tasks(); track task.id) {
+      <div class="card">
+        <div class="card-body">
+          <h3 class="card-title">{{ task.nombre }}</h3>
+          <p class="card-text">{{ task.descripcion }}</p>
+        </div>
+      </div>
+    }
+  </div>
 } @else {
   <div class="empty-state">
     <p>Empleado no encontrado.</p>
