@@ -3,10 +3,11 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ProjectsService } from '@projects/services/projects.service';
 import { EmployeesService } from '@employees/services/employees.service';
 import { TasksService } from '@tasks/services/tasks.service';
+import { TaskCardComponent } from '@shared/components/task-card/task-card';
 
 @Component({
   selector: 'app-project-detail-page',
-  imports: [RouterLink],
+  imports: [RouterLink, TaskCardComponent],
   templateUrl: './project-detail-page.html',
   styleUrls: ['./project-detail-page.scss'],
 })

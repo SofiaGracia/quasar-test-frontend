@@ -42,29 +42,7 @@
   }
   <div class="card-grid">
     @for (task of tasks(); track task.id) {
-      <div class="card">
-        <div class="card-body">
-          <h3 class="card-title">{{ task.nombre }}</h3>
-          <span class="badge" [class.badge-pending]="task.estado === 'pendiente'"
-            [class.badge-progress]="task.estado === 'en-progreso'"
-            [class.badge-done]="task.estado === 'completada'">
-            {{ task.estado }}
-          </span>
-          <p class="card-text text-muted">{{ task.fechaLimite }}</p>
-        </div>
-        <div class="card-actions">
-          <a [routerLink]="['/tasks', task.id, 'edit']" class="btn btn-sm"
-            >Editar</a
-          >
-          <button
-            type="button"
-            class="btn btn-sm btn-danger"
-            (click)="deleteTask(task.id)"
-          >
-            Eliminar
-          </button>
-        </div>
-      </div>
+      <app-task-card [task]="task" (delete)="deleteTask($event)" />
     }
   </div>
 } @else {

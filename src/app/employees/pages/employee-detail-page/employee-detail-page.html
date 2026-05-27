@@ -42,12 +42,7 @@
   }
   <div class="card-grid">
     @for (task of tasks(); track task.id) {
-      <div class="card">
-        <div class="card-body">
-          <h3 class="card-title">{{ task.nombre }}</h3>
-          <p class="card-text">{{ task.descripcion }}</p>
-        </div>
-      </div>
+      <app-task-card [task]="task" (delete)="deleteTask($event)" />
     }
   </div>
 } @else {
