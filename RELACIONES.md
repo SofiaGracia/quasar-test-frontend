@@ -56,5 +56,9 @@ El formulario de tarea no permite seleccionar el proyecto. Las tareas solo se vi
 
 ## 5. Anotaciones.
 
-Hemos intentado seguir el enunciado. No obstante, creemos que sería de ayuda que en la vista de lista de las Tareas se muestre el proyecto al que pertenecen.
+Siguiendo el enunciado han surgido dudas y apuntes:
+
+- Sería de ayuda que en la vista de lista de las Tareas se muestre el proyecto al que pertenecen.
+
+- En el enunciado, en la definición de la estructura de datos, en la creación/edición de Proyectos el campo Empleado ha de ser obligatorio y debe contener al menos una tarea y en la creación/edición de Empleados se debe seleccionar al menos un proyecto y al menos una tarea. Esto resulta un problema al arrancar la aplicación sin datos de prueba. La decisión ha sido dejar los campos como opcionales e inyectar datos de prueba.
 
