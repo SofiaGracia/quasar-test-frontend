@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TasksService } from '@tasks/services/tasks.service';
 import { EmployeesService } from '@employees/services/employees.service';
+import { ProjectsService } from '@projects/services/projects.service';
 import { FormsModule } from '@angular/forms';
 import { TaskStatus } from '@tasks/interfaces/task.interface';
 
@@ -14,6 +15,7 @@ import { TaskStatus } from '@tasks/interfaces/task.interface';
 export class TaskListPage {
   private tasksService = inject(TasksService);
   private employeesService = inject(EmployeesService);
+  private projectsService = inject(ProjectsService);
 
   filterStatus = signal<string>('');
 
@@ -32,6 +34,23 @@ export class TaskListPage {
 
   deleteTask(id: string): void {
     if (confirm('¿Eliminar tarea?')) {
+      const task = this.tasksService.getById(id);
+      if (task?.empleadoId) {
+        const emp = this.employeesService.getById(task.empleadoId);
+        if (emp) {
+          this.employeesService.update(task.empleadoId, {
+            tareasIds: emp.tareasIds.filter((t) => t !== id),
+          });
+        }
+      }
+      const projects = this.projectsService
+        .getAll()
+        .filter((p) => p.tareasIds.includes(id));
+      for (const p of projects) {
+        this.projectsService.update(p.id, {
+          tareasIds: p.tareasIds.filter((t) => t !== id),
+        });
+      }
       this.tasksService.delete(id);
     }
   }
