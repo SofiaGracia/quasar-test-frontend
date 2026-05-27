@@ -43,13 +43,13 @@ export class TaskListPage {
           });
         }
       }
-      const projects = this.projectsService
-        .getAll()
-        .filter((p) => p.tareasIds.includes(id));
-      for (const p of projects) {
-        this.projectsService.update(p.id, {
-          tareasIds: p.tareasIds.filter((t) => t !== id),
-        });
+      if (task?.projectId) {
+        const project = this.projectsService.getById(task.projectId);
+        if (project) {
+          this.projectsService.update(task.projectId, {
+            tareasIds: project.tareasIds.filter((t) => t !== id),
+          });
+        }
       }
       this.tasksService.delete(id);
     }

@@ -102,6 +102,7 @@ export class TaskFormPage {
         fechaCreacion: new Date().toISOString().split('T')[0],
         fechaLimite: fechaLimite!,
         empleadoId: newEmpleadoId,
+        projectId: '',
       });
 
       if (newEmpleadoId) {

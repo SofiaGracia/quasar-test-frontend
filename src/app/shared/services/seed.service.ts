@@ -80,6 +80,7 @@ export class SeedService {
       fechaCreacion: '2026-01-20',
       fechaLimite: '2026-02-15',
       empleadoId: emp2Id,
+      projectId: proj1Id,
     });
     this.tasksService.create({
       id: task2Id,
@@ -89,6 +90,7 @@ export class SeedService {
       fechaCreacion: '2026-02-01',
       fechaLimite: '2026-03-01',
       empleadoId: emp1Id,
+      projectId: proj1Id,
     });
     this.tasksService.create({
       id: task3Id,
@@ -98,6 +100,7 @@ export class SeedService {
       fechaCreacion: '2026-03-05',
       fechaLimite: '2026-03-20',
       empleadoId: emp1Id,
+      projectId: proj2Id,
     });
 
     this.employeesService.update(emp1Id, {

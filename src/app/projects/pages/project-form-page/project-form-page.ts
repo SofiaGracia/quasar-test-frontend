@@ -3,6 +3,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { ProjectsService } from '@projects/services/projects.service';
 import { EmployeesService } from '@employees/services/employees.service';
+import { TasksService } from '@tasks/services/tasks.service';
 
 @Component({
   selector: 'app-project-form-page',
@@ -16,10 +17,12 @@ export class ProjectFormPage {
   private fb = inject(FormBuilder);
   private projectsService = inject(ProjectsService);
   employeesService = inject(EmployeesService);
+  tasksService = inject(TasksService);
 
   isEdit = false;
   projectId = '';
   selectedEmployees: string[] = [];
+  selectedTasks: string[] = [];
 
   form = this.fb.group({
     nombre: ['', Validators.required],
@@ -42,6 +45,7 @@ export class ProjectFormPage {
           fechaFin: project.fechaFin,
         });
         this.selectedEmployees = [...project.empleadosIds];
+        this.selectedTasks = [...project.tareasIds];
       }
     }
   }
@@ -64,6 +68,33 @@ export class ProjectFormPage {
     return this.selectedEmployees.includes(empId);
   }
 
+  toggleTask(taskId: string): void {
+    const idx = this.selectedTasks.indexOf(taskId);
+    if (idx === -1) {
+      this.selectedTasks.push(taskId);
+    } else {
+      this.selectedTasks.splice(idx, 1);
+    }
+  }
+
+  isTaskSelected(taskId: string): boolean {
+    return this.selectedTasks.includes(taskId);
+  }
+
+  isTaskOccupied(taskId: string): boolean {
+    const task = this.tasksService.getById(taskId);
+    return !!task?.projectId && task.projectId !== this.projectId;
+  }
+
+  getTaskProjectName(taskId: string): string {
+    const task = this.tasksService.getById(taskId);
+    if (task?.projectId) {
+      const project = this.projectsService.getById(task.projectId);
+      return project?.nombre ?? '—';
+    }
+    return '';
+  }
+
   onSubmit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -74,6 +105,9 @@ export class ProjectFormPage {
 
     const oldEmpleadosIds = this.isEdit
       ? this.projectsService.getById(this.projectId)?.empleadosIds ?? []
+      : [];
+    const oldTareasIds = this.isEdit
+      ? this.projectsService.getById(this.projectId)?.tareasIds ?? []
       : [];
 
     if (!this.isEdit) {
@@ -86,7 +120,7 @@ export class ProjectFormPage {
       fechaInicio: fechaInicio!,
       fechaFin: fechaFin!,
       empleadosIds: this.selectedEmployees,
-      tareasIds: [] as string[],
+      tareasIds: this.selectedTasks,
     };
 
     if (this.isEdit) {
@@ -119,6 +153,39 @@ export class ProjectFormPage {
           ),
         });
       }
+    }
+
+    const addedTasks = this.selectedTasks.filter(
+      (id) => !oldTareasIds.includes(id)
+    );
+    const removedTasks = oldTareasIds.filter(
+      (id) => !this.selectedTasks.includes(id)
+    );
+
+    for (const taskId of addedTasks) {
+      const task = this.tasksService.getById(taskId);
+      const oldProjectId = task?.projectId;
+      this.tasksService.update(taskId, { projectId: this.projectId });
+      if (oldProjectId && oldProjectId !== this.projectId) {
+        const oldProject = this.projectsService.getById(oldProjectId);
+        if (oldProject) {
+          this.projectsService.update(oldProjectId, {
+            tareasIds: oldProject.tareasIds.filter((t) => t !== taskId),
+          });
+        }
+      }
+      if (task?.empleadoId) {
+        const emp = this.employeesService.getById(task.empleadoId);
+        if (emp && !emp.proyectosIds.includes(this.projectId)) {
+          this.employeesService.update(task.empleadoId, {
+            proyectosIds: [...emp.proyectosIds, this.projectId],
+          });
+        }
+      }
+    }
+
+    for (const taskId of removedTasks) {
+      this.tasksService.update(taskId, { projectId: '' });
     }
 
     this.router.navigate(['/projects']);

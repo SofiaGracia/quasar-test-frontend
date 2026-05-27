@@ -33,6 +33,10 @@ export class TasksService {
     return this.tasksSignal().find((t) => t.id === id);
   }
 
+  getByProjectId(projectId: string): Task[] {
+    return this.tasksSignal().filter((t) => t.projectId === projectId);
+  }
+
   create(task: Omit<Task, 'id'> & { id?: string }): void {
     const newTask: Task = { id: task.id ?? crypto.randomUUID(), ...task };
     this.tasksSignal.update((list) => [...list, newTask]);
